@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Language Translator</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #333; }
+        textarea { width: 100%; height: 100px; padding: 10px; margin-top: 5px; border-radius: 5px; border: 1px solid #ccc; font-size: 16px; box-sizing: border-box; }
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; margin-bottom: 5px; }
+        select { padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer; width: 45%; }
+        .btn-action { background-color: #007bff; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; width: 100%; margin-top: 20px; border-radius: 5px; cursor: pointer; }
+        .btn-action:hover { background-color: #0056b3; }
+        .icon-btn { background-color: #e2e6ea; border: none; padding: 5px 10px; font-size: 14px; cursor: pointer; border-radius: 4px; margin-left: 5px; }
+        .icon-btn:hover { background-color: #d1d5da; }
+        .action-buttons { text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌍 *ASHISH* Smart AI Language Translator</h2>
+    
+    <!-- Input Section (From Language) -->
+    <div class="controls">
+        <label><b>Translate From:</b></label>
+        <select id="sourceLanguage">
+            <option value="Auto-Detect">Auto-Detect</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Japanese">Japanese</option>
+        </select>
+    </div>
+    <div class="action-buttons">
+        <button class="icon-btn" onclick="copyText('inputText')">📄 Copy</button>
+        <button class="icon-btn" onclick="pasteText('inputText')">📋 Paste</button>
+    </div>
+    <textarea id="inputText" placeholder="Type or paste text here..."></textarea>
+
+    <!-- Translate Button -->
+    <button class="btn-action" onclick="translateText()">Translate ✨</button>
+
+    <!-- Output Section (To Language) -->
+    <div class="controls" style="margin-top: 25px;">
+        <label><b>Translate To:</b></label>
+        <select id="targetLanguage">
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Japanese">Japanese</option>
+        </select>
+    </div>
+    <div class="action-buttons">
+        <button class="icon-btn" onclick="copyText('outputText')">📄 Copy</button>
+        <button class="icon-btn" onclick="pasteText('outputText')">📋 Paste</button>
+    </div>
+    <textarea id="outputText" placeholder="Translation will appear here..."></textarea>
+</div>
+
+<script>
+    function copyText(elementId) {
+        let box = document.getElementById(elementId);
+        if(box.value) {
+            navigator.clipboard.writeText(box.value);
+            alert("Copied! ✅");
+        } else {
+            alert("Box khali hai, copy karne ke liye kuch nahi hai!");
+        }
+    }
+
+    async function pasteText(elementId) {
+        try {
+            let text = await navigator.clipboard.readText();
+            document.getElementById(elementId).value = text;
+        } catch (err) {
+            alert("Clipboard se text nahi padh paaya. Permission allow karein.");
+        }
+    }
+
+    async function translateText() {
+        let text = document.getElementById("inputText").value;
+        let sourceLang = document.getElementById("sourceLanguage").value;
+        let targetLang = document.getElementById("targetLanguage").value;
+        let outputBox = document.getElementById("outputText");
+
+        if(!text) {
+            alert("Please enter text first!");
+            return;
+        }
+
+        outputBox.value = "Translating...";
+
+        try {
+            let response = await fetch('/api/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    text: text, 
+                    sourceLanguage: sourceLang, 
+                    targetLanguage: targetLang 
+                })
+            });
+            let data = await response.json();
+            outputBox.value = data.translatedText;
+        } catch (error) {
+            outputBox.value = "Error translating text. Server down hai.";
+        }
+    }
+</script>
+
+</body>
+</html>
